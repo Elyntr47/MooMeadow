@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
         hideSystemUi();
     }
 
+    @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
     @Override protected void onStart() {
         super.onStart();
         IntentFilter filter = new IntentFilter(BaseCowWidgetProvider.ACTION_SCORE_SYNC);

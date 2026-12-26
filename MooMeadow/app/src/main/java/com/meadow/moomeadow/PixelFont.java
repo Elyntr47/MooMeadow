@@ -49,6 +49,10 @@ final class PixelFont {
         put('-', "00000","00000","00000","11111","00000","00000","00000");
         put('/', "00001","00010","00010","00100","01000","01000","10000");
         put('!', "00100","00100","00100","00100","00100","00000","00100");
+        put('Ö', "01010","01110","10001","10001","10001","10001","01110");
+        put('Ü', "01010","10001","10001","10001","10001","10001","01110");
+        put('.', "00000","00000","00000","00000","00000","01100","01100");
+        put(':', "00000","01100","01100","00000","01100","01100","00000");
         put(' ', "00000","00000","00000","00000","00000","00000","00000");
     }
     private static void put(char c, String a, String b, String d, String e, String f, String g, String h) {
@@ -58,7 +62,7 @@ final class PixelFont {
         return text.isEmpty() ? 0 : (text.length() * 6 - 1) * scale;
     }
     static void draw(Canvas c, Paint p, String text, float x, float y, int scale, int color, int shadowColor, boolean centered) {
-        String s = text.toUpperCase();
+        String s = text.toUpperCase(java.util.Locale.ROOT);
         int startX = Math.round(centered ? x - width(s, scale) / 2f : x);
         int startY = Math.round(y);
         if (shadowColor != 0) drawRaw(c, p, s, startX + scale, startY + scale, scale, shadowColor);

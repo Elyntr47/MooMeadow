@@ -34,12 +34,12 @@ final class SoundEngine {
     }
 
     void playThock(boolean enabled, float volume) {
-        if (!enabled) return;
+        if (!enabled || volume <= 0f) return;
         int idx = random.nextInt(5);
         if (idx == lastThock) idx = (idx + 1) % 5;
         lastThock = idx;
         if (loaded[idx]) {
-            float vol = Math.max(0.05f, Math.min(1f, volume));
+            float vol = Math.min(1f, volume);
             pool.play(thocks[idx], vol, vol, 1, 0, 0.95f + random.nextFloat() * 0.10f);
         }
     }

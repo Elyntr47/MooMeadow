@@ -8,8 +8,9 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Moo Meadow"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
         android:theme="@style/GameTheme">
-        <activity android:name=".MainActivity" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">
+        <activity android:name=".MainActivity" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden" android:enableOnBackInvokedCallback="false" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
         <provider android:name=".LocalApkProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
