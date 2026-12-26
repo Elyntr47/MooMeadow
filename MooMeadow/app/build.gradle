@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.meadow.moomeadow'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.meadow.moomeadow'
+        minSdk 23
+        targetSdk 34
+        versionCode 10202
+        versionName '1.2.2'
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+}
