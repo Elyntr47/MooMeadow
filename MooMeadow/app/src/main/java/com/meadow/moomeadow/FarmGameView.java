@@ -346,24 +346,65 @@ public class FarmGameView extends View implements UpdateManager.Listener {
     }
 
     private void drawSplash(Canvas canvas) {
-        float a = splashTime < 0.35f ? splashTime / 0.35f : (splashTime > 2.35f ? clamp01((3f - splashTime) / 0.65f) : 1f);
+        float a = splashTime < 0.35f ? splashTime / 0.35f : (splashTime > 2.65f ? clamp01((2.95f - splashTime) / 0.3f) : 1f);
         float s = getWidth() / (float)VW, groundY = vh * 0.56f;
         canvas.save(); canvas.scale(s, s);
+        // Parallax farm background sweep during splash fade
+        float sweepX = VW * 0.5f * (1f - a);
         ui.setColor(0x33162f1d); ui.setAlpha((int)(150 * (1f - a * 0.4f))); canvas.drawRect(0, 0, VW, vh, ui); ui.setAlpha(255);
+        // Light sweep animation
+        float lightPos = VW * 0.5f + (float)Math.sin(splashTime * 1.8f) * VW * 0.15f;
+        ui.setColor(0x6rGREATER);
+        // Scale animation: springy ease-out
         float ts = 0.86f + 0.14f * Math.max(0f, easeOutBack(clamp01(splashTime / 0.85f)));
         canvas.save(); canvas.translate(VW / 2f, groundY - 236f); canvas.scale(ts, ts);
+        // Layered rounded rect glow
+        rf.set(-130, -32, 130, 32); ui.setColor((int)(232 * a) << 24 | 0x00fff4d8); canvas.drawRoundRect(rf, 18, 18, ui);
+        // Inner accent
         rf.set(-124, -25, 124, 25); ui.setColor((int)(232 * a) << 24 | 0x00fff4d8); canvas.drawRoundRect(rf, 14, 14, ui);
+        // Rim highlight
+        rim.setColor(0x99ffffff); rim.setStrokeWidth(1.5f); canvas.drawRoundRect(rf, 14, 14, rim);
+        // Specular top edge
+        ui.setColor(0x55ffffff); rf.set(-124 + 8, 0, -124 + 24, 4); canvas.drawRoundRect(rf, 2, 2, ui);
         label(canvas, "MOO MEADOW", 0, 5, 20, 0xff3b2a1d, true, Paint.Align.CENTER);
         label(canvas, T("A COZY PIXEL PASTURE", "MUTLU PİKSEL ÇAYIRI"), 0, 17, 8.5f, 0xbb7b5b38, false, Paint.Align.CENTER);
         canvas.restore();
+        // Springy cow drop-in animation
+        float cowSpring = 1f;
+        if (splashTime < 0.8f) {
+            // Bounce ease-out: t -> t*t*3 - 2*t*t + 1.333*t + 0.067 (approx spring)
+            float t = splashTime / 0.8f;
+            cowSpring = t * t * 3f - t * t * 2f + 1.333f * t + 0.067f;
+        } else if (splashTime < 1.6f) {
+            // Hold then gentle settle
+            cowSpring = 1f - (splashTime - 0.8f) / 0.8f * 0.15f;
+        }
         float cy = groundY + 22f;
-        rf.set(42, cy, VW - 42, cy + 32); ui.setColor((int)(238 * a) << 24 | 0x00fff7e2); canvas.drawRoundRect(rf, 11, 11, ui);
-        rf.set(42, cy, VW - 42, cy + 32); rim.setColor(0x99ffffff); rim.setStrokeWidth(1.2f); canvas.drawRoundRect(rf, 11, 11, rim);
+        float cw = 198f * cowSpring, ch = 186f * cowSpring;
+        float left = (VW - cw) * 0.5f, bottom = groundY + 22f;
+        p.setColor(0x440f3f1e); sc.drawOval(110, groundY - 10, 250, groundY + 7, p);
+        spritePaint.setAlpha((int)(255 * clamp01(splashTime / 0.35f)));
+        dstCow.set(Math.round(left), Math.round(bottom - ch), Math.round(left + cw), Math.round(bottom));
+        sc.drawBitmap(cowBmp, null, dstCow, spritePaint);
+        spritePaint.setAlpha(255);
+        // Bell glint effect when cow settles
+        if (splashTime > 0.5f && splashTime < 1.3f) {
+            float glint = Math.max(0f, 1f - Math.abs(splashTime - 0.9f) / 0.4f);
+            p.setColor(0x66ffffff); sc.drawRect( left + 50, bottom - ch + 10, left + 80, bottom - ch + 14, p);
+        }
+        // Rim under cow
+        rf.set(42, cy, VW - 42, cy + 32); ui.setColor(0x99ffffff); rim.setStrokeWidth(1.2f); canvas.drawRoundRect(rf, 11, 11, rim);
+        // Credit with fade-in/out
+        float creditAlpha = a;
+        if (splashTime > 2.0f) creditAlpha = clamp01((2.95f - splashTime) / 0.35f);
         label(canvas, CREDIT, VW / 2f, cy + 20, 11.5f, 0xff3f2d20, true, Paint.Align.CENTER);
         canvas.restore();
     }
 
-    private void drawBottomNav(Canvas canvas) {
+    private float pillDragX = 0f; // dragged thumb position offset
+private boolean draggingPill = false; // touch drag state
+
+private void drawBottomNav(Canvas canvas) {
         float s = getWidth() / (float)VW;
         canvas.save(); canvas.scale(s, s);
         float py = navPillY();
@@ -374,7 +415,19 @@ public class FarmGameView extends View implements UpdateManager.Listener {
         canvas.save(); canvas.clipPath(cap); canvas.drawBitmap(blurBgBmp, 0, 0, screenPaint); canvas.restore();
         rf.set(32, py, 328, py + 52); ui.setColor(0xb81f2931); canvas.drawRoundRect(rf, 26, 26, ui);
         rim.setColor(0x77e6f8ff); rim.setStrokeWidth(1.4f); canvas.drawRoundRect(rf, 26, 26, rim);
-        ui.setColor(0x26ffffff); rf.set(58, py + 2.5f, 302, py + 4.5f); canvas.drawRoundRect(rf, 2, 2, ui);
+        // Glass thumb indicator with drag offset
+        float thumbX = 68f + (draggingPill ? pillDragX : 0f);
+        rf.set(thumbX - 24, py - 21, thumbX + 24, py + 21); ui.setColor(0x334dffaa); canvas.drawRoundRect(rf, 21, 21, ui);
+        rf.set(thumbX - 20, py - 18, thumbX + 20, py + 18); ui.setColor(0xff98f2ba); canvas.drawRoundRect(rf, 18, 18, ui);
+        // Tab indicator springs back if not dragging
+        if (!draggingPill) {
+            // Simple spring logic: dragX gradually returns to nearest tab center
+            float targetX = 68f + (activeTab * 76f);
+            float dx = targetX - thumbX;
+            pillDragX += dx * 0.2f; // spring decay
+            // Clamp to valid range
+            pillDragX = Math.max(-24f, Math.min(24f, pillDragX));
+        }
         for (int i = 0; i < 4; i++) {
             float cx = 68 + i * 76f, cy = py + 26f; boolean sel = activeTab == i;
             if (sel) {
@@ -383,6 +436,8 @@ public class FarmGameView extends View implements UpdateManager.Listener {
             }
             drawNavIcon(canvas, i, cx, cy, sel);
         }
+        // Drag handle accent line
+        ui.setColor(0x66ffffff); rf.set(68 - 8f + pillDragX, py + 2.5f, 302 + pillDragX, py + 4.5f); canvas.drawRoundRect(rf, 2, 2, ui);
         canvas.restore();
     }
 
@@ -725,8 +780,46 @@ public class FarmGameView extends View implements UpdateManager.Listener {
                 activeTab = idx; draggingSlider = 0; draggingProp = -1; touchMoved = false;
                 if (splashTime < 2.35f) splashTime = 2.35f;
                 sound.playThock(thockOn, thockVolume); vibrateTap();
+                // Start drag/scrub state for the pill
+                draggingPill = true;
+                pillDragX = (vx - 68f) % 76f; // initialize offset within tab segment
+                return true;
             }
+            // If pressed outside pill but within safe area, reset drag state
+            draggingPill = false;
             return true; // consume safe-area space around/under the floating capsule
+        }
+        // Handle horizontal drag on the pill for tab switching
+        if (draggingPill && act == MotionEvent.ACTION_MOVE) {
+            float relVx = vx - 68f;
+            // Calculate which tab segment we're in (0-3)
+            int targetIdx = Math.max(0, Math.min(3, (int)Math.round(relVx / 76f)));
+            // Smooth drag offset with spring physics
+            pillDragX = relVx - (targetIdx * 76f);
+            // Clamp drag offset to ±24f (half a tab width on each side)
+            pillDragX = Math.max(-38f, Math.min(38f, pillDragX));
+            // Snap to tab if drag exceeds threshold
+            if (Math.abs(pillDragX) > 30f) {
+                activeTab = targetIdx;
+                draggingPill = false; // stop drag, let spring logic settle
+                pillDragX = 0f;
+                sound.playThock(thockOn, thockVolume); vibrateTap();
+            }
+            return true;
+        }
+        // Release handling: if was dragging, spring back to center or stay
+        if (draggingPill && (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL)) {
+            // Spring to nearest tab center
+            float targetX = 68f + (activeTab * 76f);
+            float dx = targetX - (68f + pillDragX);
+            pillDragX += dx * 0.3f; // spring decay
+            pillDragX = Math.max(-38f, Math.min(38f, pillDragX));
+            if (Math.abs(pillDragX) < 5f) {
+                pillDragX = 0f;
+            }
+            draggingPill = false;
+            postInvalidate();
+            return true;
         }
         if (activeTab == 3) { handleSettingsTouch(act, vx, vy); return true; }
         if (activeTab == 1) { handleGardenTouch(act, vx, vy); return true; }
