@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Moo Meadow"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/GameTheme">
+        <activity android:name=".MainActivity" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden" android:enableOnBackInvokedCallback="false" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+        <provider android:name=".LocalApkProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
+        <receiver android:name=".BadgeWidget" android:exported="false" android:label="Moo Cow 1x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_badge" />
+        </receiver>
+        <receiver android:name=".ScoreMooWidget" android:exported="false" android:label="Moo Score + Mö 2x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_score_moo" />
+        </receiver>
+        <receiver android:name=".FarmCardWidget" android:exported="false" android:label="Moo Farm Card 2x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_farm_card" />
+        </receiver>
+        <receiver android:name=".ComboStripWidget" android:exported="false" android:label="Moo Combo Strip 3x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_combo_strip" />
+        </receiver>
+        <receiver android:name=".BannerWidget" android:exported="false" android:label="Moo Meadow Banner 4x1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_banner" />
+        </receiver>
+        <receiver android:name=".GardenPreviewWidget" android:exported="false" android:label="Moo Garden Preview 4x2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_garden" />
+        </receiver>
+        <receiver android:name=".StatsWidget" android:exported="false" android:label="Moo Stats Card 4x3">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_stats" />
+        </receiver>
+        <receiver android:name=".GlassStripWidget" android:exported="false" android:label="Moo Glass Strip (Dark)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_glass_strip" />
+        </receiver>
+        <receiver android:name=".DarkCardWidget" android:exported="false" android:label="Moo Dark Glass Card">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dark_card" />
+        </receiver>
+        <receiver android:name=".ResizableWidget" android:exported="false" android:label="Moo Garden Resizable">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_resizable" />
+        </receiver>
+    </application>
+</manifest>
